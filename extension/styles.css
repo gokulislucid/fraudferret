@@ -1,0 +1,89 @@
+.ff-banner {
+  margin: 8px 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font: 13px/1.4 Roboto, Arial, sans-serif;
+  border: 1px solid;
+}
+
+.ff-banner.ff-critical {
+  background: #fdecea;
+  border-color: #d93025;
+  color: #3c0b06;
+}
+
+.ff-banner.ff-high_risk {
+  background: #fef3e2;
+  border-color: #e8710a;
+  color: #4a2600;
+}
+
+.ff-banner.ff-suspicious {
+  background: #fef7e0;
+  border-color: #f9ab00;
+  color: #463a00;
+}
+
+.ff-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ff-header strong {
+  flex: 1;
+}
+
+.ff-score {
+  font-weight: 600;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+.ff-close {
+  border: none;
+  background: transparent;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+  padding: 0 2px;
+}
+
+.ff-findings {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.ff-findings li {
+  margin: 4px 0;
+}
+
+.ff-sev {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.ff-sev-critical { background: #d93025; }
+.ff-sev-high { background: #e8710a; }
+.ff-sev-medium { background: #f9ab00; color: #000; }
+.ff-sev-low { background: #5f6368; }
+
+.ff-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 99999;
+  background: #e6f4ea;
+  color: #137333;
+  border: 1px solid #137333;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font: 13px Roboto, Arial, sans-serif;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}

@@ -1,0 +1,16 @@
+From: "Vendor Billing" <billing@vendor-example.com>
+To: victim@example.com
+Subject: Updated payment address
+Date: Mon, 01 Dec 2025 13:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Hi,
+
+Please use our new USDT address for the next payment:
+0x1234567890abcdef1234f67890abcdef1234abcd
+
+(previous address for reference: 0x1234567890abcdef1234567890abcdef1234abcd)
+
+Thanks,
+Billing

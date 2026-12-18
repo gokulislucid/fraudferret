@@ -1,0 +1,4 @@
+{
+  "addresses": [],
+  "notes": "Add your own frequently used wallet addresses here. If an email contains an address that looks like one of yours (same first/last characters, different middle), it is flagged CRITICAL. This is the strongest defense against address poisoning."
+}

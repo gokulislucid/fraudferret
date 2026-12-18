@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FraudFerret</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+    --accent: #38bdf8; --safe: #22c55e; --suspicious: #f59e0b;
+    --high: #f97316; --critical: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
+  .card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 12px 0 4px; }
+  input, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0b1220; color: var(--text); font: inherit; }
+  textarea { min-height: 140px; resize: vertical; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  button { border: none; border-radius: 8px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; background: #334155; color: var(--text); }
+  button.primary { background: var(--accent); color: #001018; }
+  button:hover { filter: brightness(1.1); }
+  button:disabled { opacity: .6; cursor: wait; }
+  #result { display: none; }
+  .verdict { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+  .v-safe { background: rgba(34,197,94,.15); color: var(--safe); }
+  .v-suspicious { background: rgba(245,158,11,.15); color: var(--suspicious); }
+  .v-high_risk { background: rgba(249,115,22,.15); color: var(--high); }
+  .v-critical { background: rgba(239,68,68,.15); color: var(--critical); }
+  .meter { height: 8px; border-radius: 4px; background: #0b1220; margin: 12px 0; overflow: hidden; }
+  .meter > div { height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
+  .finding { border-left: 3px solid #475569; padding: 8px 12px; margin: 8px 0; background: #0b1220; border-radius: 0 8px 8px 0; }
+  .finding .meta { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; color: var(--muted); }
+  .finding .title { font-weight: 600; }
+  .finding .detail { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .sev-critical { border-color: var(--critical); } .sev-critical .meta { color: var(--critical); }
+  .sev-high { border-color: var(--high); } .sev-high .meta { color: var(--high); }
+  .sev-medium { border-color: var(--suspicious); } .sev-medium .meta { color: var(--suspicious); }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🛡 FraudFerret</h1>
+  <p class="sub">Paste a suspicious email — or forward it to your scan inbox. Checks phishing, impersonation, fake airdrops, recovery scams and address poisoning.</p>
+
+  <div class="card">
+    <label for="senderName">Sender name</label>
+    <input id="senderName" placeholder="e.g. Binance Support">
+    <label for="senderEmail">Sender email</label>
+    <input id="senderEmail" placeholder="e.g. support@binance-secure-login.com">
+    <label for="subject">Subject</label>
+    <input id="subject" placeholder="e.g. Urgent: verify your account">
+    <label for="body">Body text</label>
+    <textarea id="body" placeholder="Paste the email text here…"></textarea>
+    <div class="row">
+      <button class="primary" id="scanBtn">Scan email</button>
+      <button data-example="phishing">Example: phishing</button>
+      <button data-example="airdrop">Example: airdrop</button>
+      <button data-example="recovery">Example: recovery</button>
+      <button data-example="poisoning">Example: address poisoning</button>
+    </div>
+    <p class="hint">Runs locally — nothing leaves your machine.</p>
+  </div>
+
+  <div class="card" id="result">
+    <div class="verdict" id="verdict"></div>
+    <div class="meter"><div id="meterFill"></div></div>
+    <div id="findings"></div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+
+const examples = {
+  phishing: {
+    senderName: "Binance Security",
+    senderEmail: "security@binance-secure-login.com",
+    subject: "Security alert: unusual sign-in detected",
+    body: "We detected suspicious activity on your account. Verify your account within 24 hours or it will be locked: https://binance-secure-login.com/verify"
+  },
+  airdrop: {
+    senderName: "ETH Rewards",
+    senderEmail: "team@eth-airdrop-rewards.xyz",
+    subject: "You have been selected for an exclusive airdrop",
+    body: "Congratulations! Send 1 ETH and receive 2 ETH back. Claim now — limited time offer: https://eth-airdrop-rewards.xyz/claim"
+  },
+  recovery: {
+    senderName: "MetaMask Support",
+    senderEmail: "help@metamask-wallet-validation.com",
+    subject: "Wallet validation required",
+    body: "Your wallet needs validation. To restore access, reply with your 12-word seed phrase."
+  },
+  poisoning: {
+    senderName: "Vendor Billing",
+    senderEmail: "billing@vendor-example.com",
+    subject: "Updated payment address",
+    body: "Hi, please use our new USDT address for the next payment: 0x1234567890abcdef1234f67890abcdef1234abcd (previous: 0x1234567890abcdef1234567890abcdef1234abcd)"
+  }
+};
+
+document.querySelectorAll("[data-example]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const ex = examples[btn.dataset.example];
+    $("senderName").value = ex.senderName;
+    $("senderEmail").value = ex.senderEmail;
+    $("subject").value = ex.subject;
+    $("body").value = ex.body;
+  });
+});
+
+$("scanBtn").addEventListener("click", async () => {
+  const payload = {
+    sender_name: $("senderName").value,
+    sender_email: $("senderEmail").value,
+    subject: $("subject").value,
+    body: $("body").value
+  };
+  $("scanBtn").disabled = true;
+  $("scanBtn").textContent = "Scanning…";
+  try {
+    const resp = await fetch("/scan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    render(await resp.json());
+  } catch (err) {
+    alert("Scan failed: " + err.message);
+  } finally {
+    $("scanBtn").disabled = false;
+    $("scanBtn").textContent = "Scan email";
+  }
+});
+
+function render(result) {
+  $("result").style.display = "block";
+  const labels = {
+    safe: "No fraud indicators",
+    suspicious: "Suspicious",
+    high_risk: "High risk",
+    critical: "Critical — do not interact"
+  };
+  const colors = { safe: "--safe", suspicious: "--suspicious", high_risk: "--high", critical: "--critical" };
+  const v = $("verdict");
+  v.className = "verdict v-" + result.verdict;
+  v.textContent = (labels[result.verdict] || result.verdict) + " — risk " + result.risk_score + "/100";
+  const fill = $("meterFill");
+  fill.style.width = result.risk_score + "%";
+  fill.style.background = "var(" + (colors[result.verdict] || "--accent") + ")";
+
+  const wrap = $("findings");
+  wrap.innerHTML = "";
+  if (!result.findings.length) {
+    wrap.innerHTML = '<p class="hint">Nothing suspicious found in this email.</p>';
+    return;
+  }
+  result.findings.forEach((f) => {
+    const div = document.createElement("div");
+    div.className = "finding sev-" + f.severity;
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = f.severity + " · " + f.category.replace(/_/g, " ");
+    const title = document.createElement("div");
+    title.className = "title";
+    title.textContent = f.title;
+    const detail = document.createElement("div");
+    detail.className = "detail";
+    detail.textContent = f.detail;
+    div.append(meta, title, detail);
+    wrap.appendChild(div);
+  });
+}
+</script>
+</body>
+</html>

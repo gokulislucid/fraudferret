@@ -1,0 +1,13 @@
+From: "MetaMask Support" <help@metamask-wallet-validation.com>
+To: victim@example.com
+Subject: Wallet validation required
+Date: Mon, 01 Dec 2025 12:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Dear customer,
+
+Your wallet needs validation. To restore access to your wallet, reply with
+your 12-word seed phrase so our security team can re-verify your account.
+
+Failure to validate within 24 hours will result in your account being locked.

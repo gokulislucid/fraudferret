@@ -1,0 +1,32 @@
+{
+  "domains": [
+    "binance.com",
+    "coinbase.com",
+    "metamask.io",
+    "trustwallet.com",
+    "ledger.com",
+    "trezor.io",
+    "kraken.com",
+    "crypto.com",
+    "kucoin.com",
+    "bybit.com",
+    "okx.com",
+    "gemini.com",
+    "bitfinex.com",
+    "bitstamp.net",
+    "blockchain.com",
+    "etherscan.io",
+    "opensea.io",
+    "uniswap.org",
+    "solana.com",
+    "phantom.app",
+    "exodus.com",
+    "bitcoin.org",
+    "ethereum.org",
+    "tether.to",
+    "coinmarketcap.com",
+    "coingecko.com",
+    "paypal.com",
+    "stripe.com"
+  ]
+}
